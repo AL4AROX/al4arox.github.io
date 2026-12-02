@@ -454,7 +454,6 @@
             color: #ffffff; margin-bottom: 0; letter-spacing: 2px; text-transform: uppercase;
             text-shadow: 0 4px 20px rgba(255,255,255,0.2);
           "></h1>
-          <!-- Subtítulo sin "Investigaciones" -->
           <p class="subtitle" id="profileSubtitle"></p>
           
           <div class="bio-tabs">
@@ -470,7 +469,6 @@
               <div class="bio-links-grid"></div>
             </div>
           </div>
-          <!-- bio-details eliminado -->
         </div>
       </section>
 
@@ -498,7 +496,6 @@
       profile: {
         name: "Roxii",
         avatar: "https://i.imgur.com/y5IId8J.jpeg",
-        // Subtítulo simplificado
         subtitle: "PC Checker",
       },
       minecraftServers: [
@@ -521,15 +518,16 @@
         { serverName: "Ghostly", role: "SS Tester & External Screensharer", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/Cy10qd9" },
         { serverName: "Screenshare Syndicate", role: "HEADQUARTERS", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/YjNv7ED" },
         { serverName: "Bypass Screenshare", role: "PC Checker", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/HYcLGv6" },
-        { serverName: "MeowTools", role: "Screensharer", year: "2026-2027", color: "#ffffff", imgurLink: "https://imgur.com/a/7XgoOON" },
+        { serverName: "MeowTools", role: "PC Checker + SS Tester", year: "2026-2027", color: "#ffffff", imgurLink: "https://imgur.com/a/K9oXUGU" },
         { serverName: "SSTiers", role: "Tier B (Top 4)", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/iZaOzh0" },
         { serverName: "Integrity Forensics", role: "Screensharer", year: "2026-2027", color: "#ffffff", imgurLink: "https://imgur.com/a/Npmbtof" }
       ],
-      // Cambiado a SYND, SSA y SoloLegends
+      // Añadido MeowTools a Currently
       currentlyDisplay: [
         { serverName: "SYND", role: "HEADQUARTERS", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/YjNv7ED" },
         { serverName: "SSA", role: "Regulator", year: "2025 - 2026", color: "#ffffff", imgurLink: "https://imgur.com/a/NN9aGpZ" },
-        { serverName: "SoloLegends", role: "SS Trainer", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/dGZ8rh5" }
+        { serverName: "SoloLegends", role: "SS Trainer", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/dGZ8rh5" },
+        { serverName: "MeowTools", role: "PC Checker + SS Tester", year: "2026-2027", color: "#ffffff", imgurLink: "https://imgur.com/a/K9oXUGU" }
       ],
       links: [
         { name: "Discord", role: "whoisroxii", icon: "fa-brands fa-discord", color: "#ffffff", link: "https://discord.com/users/whoisroxii" },
@@ -676,11 +674,9 @@
       // Lógica de la Lupa que sigue el scroll
       const lens = document.getElementById('searchLens');
       if (lens) {
-        // Calcula la posición de la lupa en función del scroll
         const lensTop = 10 + (scrolled * 0.8); 
         lens.style.top = `${lensTop}%`;
         
-        // Hace que la lupa brille un poco más al bajar
         if (scrolled > 5) {
           lens.style.color = 'rgba(255, 255, 255, 0.25)';
         } else {
