@@ -4,64 +4,78 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Roxii · PC Checker & Staff</title>
+  <title>Roxii · PC Checker</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
 
     :root {
       --bg-primary: #000000;
       --bg-secondary: #050505;
       --bg-tertiary: #0a0a0a;
       --bg-card: #111111;
-      --accent: #ffffff;
+      --accent-white: #ffffff;
+      --accent-red: #ff3333;
+      --accent-green: #22c55e;
       --text-primary: #ffffff;
       --text-secondary: #888888;
       --text-tertiary: #555555;
       --border-primary: #222222;
-      --border-secondary: #333333;
+      --border-secondary: #444444;
     }
 
-    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: #000; }
-    ::-webkit-scrollbar-thumb {
-      background: #444;
-      border-radius: 10px;
-    }
+    ::-webkit-scrollbar-thumb { background: #333; }
     ::-webkit-scrollbar-thumb:hover { background: #fff; }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+    
     body {
       font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary);
       overflow-x: hidden; overflow-y: hidden; line-height: 1.6; font-size: 14px;
       -webkit-font-smoothing: antialiased; display: flex; min-height: 100vh;
+      cursor: crosshair;
+    }
+
+    /* === FONDO TÉCNICO (CUADRÍCULA) === */
+    .tech-grid {
+      position: fixed; inset: 0; z-index: -3; pointer-events: none;
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      mask-image: radial-gradient(circle at center, black 20%, transparent 80%);
+      -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 80%);
+    }
+
+    /* === PARTÍCULAS DE POLVO === */
+    .dust-container { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .dust {
+      position: absolute; bottom: -10px; background: rgba(255, 255, 255, 0.4);
+      border-radius: 50%; box-shadow: 0 0 10px 2px rgba(255,255,255,0.1);
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.8; }
+      100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
     }
 
     /* === LUPA DE CINE NOIR === */
     .search-lens {
-      position: fixed;
-      right: 5%;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 6rem;
-      color: rgba(255, 255, 255, 0.15);
-      pointer-events: none;
-      z-index: 9999;
-      transition: top 0.1s ease-out, color 0.3s;
-      filter: drop-shadow(0 0 20px rgba(255,255,255,0.2));
-    }
-    @media (max-width: 768px) {
-      .search-lens { display: none; }
+      position: fixed; right: 5%; top: 50%; transform: translateY(-50%);
+      font-size: 6rem; color: rgba(255, 255, 255, 0.05);
+      pointer-events: none; z-index: 9999; transition: top 0.1s ease-out, color 0.3s;
     }
 
     /* === GRANO DE PELÍCULA Y VIÑETEADO === */
     .film-grain {
       position: fixed; inset: 0; z-index: 9998; pointer-events: none;
       background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
-      opacity: 0.05;
-      mix-blend-mode: screen;
-      animation: grain 8s steps(10) infinite;
+      opacity: 0.05; mix-blend-mode: screen; animation: grain 8s steps(10) infinite;
     }
     @keyframes grain {
       0%, 100% { transform: translate(0, 0); }
@@ -75,352 +89,337 @@
       80% { transform: translate(3%, 35%); }
       90% { transform: translate(-10%, 10%); }
     }
+
+    /* === EFECTO SCANLINES (CRT) === */
+    .scanlines {
+      position: fixed; inset: 0; z-index: 9997; pointer-events: none;
+      background: repeating-linear-gradient(to bottom, transparent 0%, transparent 49%, rgba(255, 255, 255, 0.02) 50%, transparent 51%, transparent 100%);
+      background-size: 100% 4px;
+    }
     body::after {
-      content: ''; position: fixed; inset: 0; z-index: 9997; pointer-events: none;
-      background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.8) 100%);
+      content: ''; position: fixed; inset: 0; z-index: 9996; pointer-events: none;
+      background: radial-gradient(circle at center, transparent 30%, rgba(0,0,0,0.95) 100%);
     }
 
     /* === FONDO DE RAYOS === */
     .light-rays {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background: 
-        linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.03) 25%, transparent 30%),
-        linear-gradient(115deg, transparent 60%, rgba(255,255,255,0.02) 65%, transparent 70%);
-      background-size: 200% 200%;
-      animation: raysMove 20s infinite alternate linear;
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.02) 25%, transparent 30%), linear-gradient(115deg, transparent 60%, rgba(255,255,255,0.01) 65%, transparent 70%);
+      background-size: 200% 200%; animation: raysMove 25s infinite alternate linear;
     }
-    @keyframes raysMove {
-      0% { background-position: 0% 0%; }
-      100% { background-position: 100% 100%; }
-    }
+    @keyframes raysMove { 0% { background-position: 0% 0%; } 100% { background-position: 100% 100%; } }
 
     /* === PANTALLA DE CARGA === */
     #bg-start-audio {
-      position: fixed; top: 0; left: 0; z-index: 100000000;
-      background: #000;
-      width: 100%; height: 100%;
-      justify-content: center; align-items: center; display: flex;
-      flex-direction: column;
-      transition: opacity 0.8s ease-in-out; cursor: pointer;
-      text-align: center; overflow: hidden;
-    }
-    #bg-start-audio::before {
-      content: ''; position: absolute; inset: 0;
-      background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 60%);
-      pointer-events: none;
+      position: fixed; top: 0; left: 0; z-index: 100000000; background: #000;
+      width: 100%; height: 100%; justify-content: center; align-items: center; display: flex;
+      flex-direction: column; transition: opacity 1s ease-in-out; cursor: crosshair; text-align: center;
     }
     #bg-start-audio h1 {
-      font-size: 2.5rem; font-weight: 300; letter-spacing: 10px;
-      color: #fff; text-transform: uppercase;
-      text-shadow: 0 0 20px rgba(255,255,255,0.4);
-      animation: pulseText 3s ease-in-out infinite;
-      margin: 0; pointer-events: none;
+      font-size: 1.8rem; font-weight: 300; letter-spacing: 12px; color: #fff; text-transform: uppercase;
+      text-shadow: 0 0 20px rgba(255,255,255,0.4); animation: pulseText 3s ease-in-out infinite;
     }
-    @keyframes pulseText {
-      0%, 100% { opacity: 0.5; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
-      50% { opacity: 1; text-shadow: 0 0 30px rgba(255,255,255,0.6); }
-    }
+    @keyframes pulseText { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; text-shadow: 0 0 30px rgba(255,255,255,0.8); } }
 
     /* === ALERTA TIP === */
     .hint-proof {
       position: fixed; bottom: 22px; right: 22px; z-index: 9999;
-      background: rgba(20, 20, 20, 0.8);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 4px;
-      padding: 1rem 1.25rem;
-      font-size: 0.85rem; color: #ccc;
-      display: flex; align-items: center; gap: 0.8rem;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-      max-width: 380px; line-height: 1.5;
-      overflow: hidden;
-      opacity: 0; transform: translateY(12px);
-      transition: all 0.4s ease;
-      pointer-events: none;
+      background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px);
+      border: 1px solid var(--border-secondary); border-left: 3px solid var(--accent-red);
+      padding: 1rem 1.25rem; font-size: 0.85rem; color: #ccc; display: flex; align-items: center; gap: 0.8rem;
+      max-width: 380px; opacity: 0; transform: translateY(12px); transition: all 0.4s ease;
     }
     .hint-proof.show { opacity: 1; transform: translateY(0); }
-    .hint-proof > i { color: #fff; font-size: 1.2rem; flex-shrink: 0; }
-    .hint-progress {
-      position: absolute; bottom: 0; left: 0; height: 2px;
-      background: #fff; width: 100%;
-    }
-    .hint-proof.show .hint-progress { animation: progressDrain 3s linear forwards; }
-    @keyframes progressDrain { from { width: 100%; } to { width: 0%; } }
+    .hint-proof > i { color: var(--accent-red); font-size: 1.2rem; }
 
     .app-container.animate-in, #mute-btn.animate-in { opacity: 1; }
     .section { transition: transform 1s ease-out, opacity 1s ease-out; }
-    #staffExperience { transition-delay: 0.4s; }
 
     #mute-btn {
-      background: rgba(0,0,0,0.5);
-      position: fixed; top: 0; left: 0; z-index: 10000;
-      color: #fff; border: 1px solid rgba(255,255,255,0.3);
-      width: 44px; height: 44px;
-      display: flex; align-items: center; justify-content: center;
-      margin: 15px; font-size: 16px; cursor: pointer;
-      opacity: 0; transition: all 0.3s ease;
-      backdrop-filter: blur(10px);
+      background: rgba(0,0,0,0.8); position: fixed; top: 0; left: 0; z-index: 10000;
+      color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+      margin: 15px; font-size: 16px; cursor: crosshair; opacity: 0; transition: all 0.3s;
     }
-    #mute-btn:hover {
-      background: rgba(255,255,255,0.1);
-      border-color: #fff;
-      transform: scale(1.05);
-    }
+    #mute-btn:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
 
-    .app-container { display: flex; width: 100vw; min-height: 100vh; opacity: 0; transition: opacity .8s ease-out; }
+    .app-container { display: flex; width: 100vw; min-height: 100vh; opacity: 0; transition: opacity 1s ease-out; }
 
     /* Panel derecho */
     .right-panel {
-      width: 260px;
-      background: rgba(10, 10, 10, 0.8);
+      width: 240px; background: rgba(5, 5, 5, 0.95);
       border-left: 1px solid var(--border-primary);
       padding: 1.5rem 0; display: flex; flex-direction: column; gap: 0.5rem;
       position: fixed; top: 50%; right: 80px; transform: translateY(-50%);
-      height: auto; max-height: 80vh; overflow-y: auto; z-index: 100;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 0 40px rgba(0,0,0,0.9);
-      transition-delay: 0.2s;
+      height: auto; z-index: 100; backdrop-filter: blur(16px); box-shadow: -10px 0 30px rgba(0,0,0,0.8);
     }
     .panel-header {
-      padding: 0 1.5rem 1rem 1.5rem; font-size: 0.75rem; font-weight: 600;
-      color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em;
-      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0 1.5rem 1rem 1.5rem; font-size: 0.7rem; font-weight: 600;
+      color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 2px;
+      display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid #111; margin-bottom: 1rem;
     }
-    .panel-header i { font-size: 0.9rem; }
     .panel-item {
-      display: flex; align-items: center; gap: 0.75rem;
-      padding: 0.75rem 1.5rem; border-radius: 0;
-      color: var(--text-secondary); font-weight: 400; cursor: pointer;
-      transition: all 0.25s ease; position: relative;
-      font-size: 0.9rem;
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1.5rem;
+      color: var(--text-secondary); font-weight: 500; cursor: crosshair;
+      transition: all 0.2s; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;
     }
-    .panel-item:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
-    .panel-item.active {
-      background: #fff;
-      color: #000; font-weight: 600;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
-    }
-    .panel-icon-wrapper {
-      width: 18px; display: inline-flex; align-items: center;
-      justify-content: center; font-size: 14px;
-    }
+    .panel-item:hover { background: rgba(255,255,255,0.03); color: var(--text-primary); padding-left: 1.8rem; }
+    .panel-item.active { background: #fff; color: #000; font-weight: 700; border-left: 3px solid var(--accent-red); }
 
     .main-content {
-      flex-grow: 1; padding: 2rem; display: flex;
+      flex-grow: 1; padding: 3rem 2rem; display: flex;
       flex-direction: column; align-items: center; margin-right: 180px;
       position: relative; z-index: 10;
     }
+    
     .section {
-      background: rgba(15, 15, 15, 0.6); border: 1px solid var(--border-primary);
-      border-radius: 4px; padding: 2.5rem 2rem; backdrop-filter: blur(20px);
-      position: relative; transition: all 0.5s ease;
-      overflow: hidden; max-width: 1100px; margin: 0 auto 50px auto;
-      width: 100%; scroll-margin-top: 40px;
+      background: rgba(10, 10, 10, 0.7); border: 1px solid var(--border-primary);
+      padding: 3rem 2.5rem; backdrop-filter: blur(20px);
+      position: relative; max-width: 1100px; margin: 0 auto 50px auto; width: 100%;
+      box-shadow: inset 0 0 50px rgba(0,0,0,0.9);
     }
     .section::before {
       content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 1px;
-      background: linear-gradient(90deg, transparent, #fff, transparent);
-      opacity: 0.3;
+      background: linear-gradient(90deg, transparent, #fff, transparent); opacity: 0.15;
     }
-    .section:last-child { margin-bottom: 0; }
-    #profileBio { transition-delay: 0.3s; }
-    #profileName { margin-top: 0.5rem; }
 
     .section-header {
-      justify-content: flex-start; display: flex; align-items: center;
-      gap: 1rem; margin-bottom: 2.5rem; font-size: 1rem;
-      font-weight: 400; color: var(--text-secondary);
-      text-transform: uppercase; letter-spacing: 2px;
-      border-bottom: 1px solid var(--border-primary); padding-bottom: 1rem;
+      display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem;
+      font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 3px; border-bottom: 1px dashed var(--border-primary); padding-bottom: 1rem;
     }
-    .section-icon { font-size: 1rem; color: #fff; }
+    .section-icon { font-size: 1rem; color: var(--accent-red); }
+
     .hero-content { position: relative; z-index: 2; text-align: left; }
 
-    .profile-wrapper { position: relative; display: inline-block; width: 140px; height: 140px; margin-bottom: 1.5rem; }
+    /* === DOSSIER / PERFIL === */
+    .dossier-stamp {
+      position: absolute; top: 2rem; right: 2rem;
+      border: 2px solid var(--accent-red); color: var(--accent-red); padding: 0.2rem 0.8rem;
+      font-weight: 800; font-size: 0.75rem; letter-spacing: 2px;
+      transform: rotate(15deg); pointer-events: none; opacity: 0.6;
+    }
+    
+    .profile-layout {
+      display: flex; gap: 3rem; align-items: flex-start; flex-wrap: wrap;
+    }
+    
+    .profile-left { flex: 1; min-width: 250px; }
+    .profile-right { flex: 2; min-width: 300px; display: flex; flex-direction: column; justify-content: center; }
+
+    .profile-wrapper { position: relative; display: inline-block; width: 150px; height: 150px; margin-bottom: 1.5rem; }
     .profile-border {
-      width: 140px; height: 140px; border-radius: 50%;
-      border: 1px solid #444; position: absolute; top: 0; left: 0; z-index: -1;
-      transition: all 0.5s ease;
+      width: 150px; height: 150px; border-radius: 50%; border: 1px solid #444;
+      position: absolute; top: 0; left: 0; transition: all 0.5s;
+      box-shadow: 0 0 0 4px #000, 0 0 0 5px #222;
+      animation: float 6s ease-in-out infinite;
     }
-    .profile-wrapper:hover .profile-border {
-      border-color: #fff; box-shadow: 0 0 30px rgba(255,255,255,0.2);
-    }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    
+    .profile-wrapper:hover .profile-border { border-color: var(--accent-red); box-shadow: 0 0 0 4px #000, 0 0 0 5px var(--accent-red), 0 0 30px rgba(255,51,51,0.3); }
     .profile-image {
-      width: 130px; height: 130px; border-radius: 50%;
-      background: #000; display: flex; align-items: center; justify-content: center;
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -50%); z-index: 1;
-      border: 1px solid #222;
+      width: 140px; height: 140px; border-radius: 50%; background: #000;
+      display: flex; align-items: center; justify-content: center;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
     }
-    .profile-inner {
-      width: 100%; height: 100%; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    .profile-inner { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+    .profile-inner img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(1.3); }
+    
+    .name-title {
+      font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 800; color: #fff;
+      margin-bottom: 0.2rem; letter-spacing: 1px; text-transform: uppercase;
     }
-    .profile-inner img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(1.2); }
-
+    
+    /* === SUBTÍTULO Y LOCATION === */
     .subtitle {
-      margin-top: 0.5rem; margin-bottom: 2rem;
-      font-size: 1.1rem; color: var(--text-secondary); font-weight: 300;
-      letter-spacing: 1px;
+      font-size: 1rem; color: var(--text-secondary); letter-spacing: 1px;
+      display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;
+      font-weight: 500;
     }
-    .bio-tabs { margin-top: 0; }
-    .bio-tab { margin-bottom: 0.6rem; font-weight: 300; color: var(--text-secondary); }
-    .bio-tab strong { color: #fff; font-weight: 500; }
+    .subtitle::before { content: '●'; color: var(--accent-green); font-size: 0.7rem; }
+    
+    .location-tag {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.8rem; color: var(--text-tertiary); font-weight: 500;
+      margin-bottom: 2rem; letter-spacing: 1px;
+    }
+    .location-tag i { color: var(--accent-red); }
 
+    /* NUEVA FRASE DESTACADA */
+    .hero-phrase {
+      margin-bottom: 1.5rem;
+      font-size: 1.6rem; font-weight: 700; color: #fff;
+      border-left: 3px solid var(--accent-red); padding-left: 1.2rem;
+      line-height: 1.3; letter-spacing: -0.5px;
+      position: relative; overflow: hidden;
+    }
+    .hero-phrase::after {
+      content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+      animation: shine 4s infinite;
+    }
+    @keyframes shine { 100% { left: 200%; } }
+    
+    .hero-phrase span { color: var(--text-secondary); font-weight: 300; display: block; font-size: 1.1rem; margin-top: 0.3rem; }
+
+    .barcode {
+      margin-top: 1rem; height: 30px; width: 150px;
+      background: repeating-linear-gradient(90deg, #fff, #fff 2px, transparent 2px, transparent 4px, #fff 4px, #fff 5px, transparent 5px, transparent 8px);
+      opacity: 0.15;
+    }
+
+    /* === NUEVO PANEL FORENSE (ACTIVIDAD RECIENTE) === */
+    .forensic-header {
+      display: flex; align-items: center; gap: 1rem;
+      margin-top: 3rem; margin-bottom: 1.5rem; padding-bottom: 0.8rem;
+      border-bottom: 1px solid #222;
+    }
+    .forensic-icon {
+      width: 40px; height: 40px; border: 1px solid var(--accent-red);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent-red); font-size: 1.2rem;
+      position: relative; overflow: hidden;
+      box-shadow: 0 0 10px rgba(255,51,51,0.1);
+    }
+    .forensic-icon::after {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+      background: var(--accent-red); box-shadow: 0 0 10px var(--accent-red);
+      animation: scanline 2s linear infinite;
+    }
+    @keyframes scanline { 0% { top: 0; } 100% { top: 100%; } }
+    
+    .forensic-text h3 {
+      font-size: 0.85rem; font-weight: 700; color: #fff; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.1rem;
+    }
+    .forensic-text span {
+      font-size: 0.65rem; color: var(--text-tertiary); font-family: 'JetBrains Mono', monospace; letter-spacing: 1px;
+    }
+
+    /* === TARJETAS DE EVIDENCIA === */
     .staff-category { margin: 30px auto; max-width: 1100px; }
     .staff-category h3 {
-      display: flex; align-items: center; gap: 0.8rem;
-      font-size: 0.85rem; margin-bottom: 1.5rem; padding-left: 0;
-      font-weight: 500; letter-spacing: 1px; color: var(--text-secondary);
-      text-transform: uppercase; border-left: 2px solid #fff; padding-left: 10px;
+      display: flex; align-items: center; gap: 0.8rem; font-size: 0.75rem; margin-bottom: 1.5rem;
+      font-weight: 600; letter-spacing: 2px; color: var(--text-secondary);
+      text-transform: uppercase; border-left: 2px solid var(--accent-red); padding-left: 10px;
     }
-    .staff-category h3 i { color: #fff; font-size: 0.8rem; }
-    .cat-count {
-      margin-left: auto; font-size: 0.75rem; color: var(--text-tertiary);
-      font-weight: 400; background: transparent; padding: 0.15rem 0;
-    }
+    .cat-count { margin-left: auto; font-size: 0.7rem; color: var(--text-tertiary); font-family: 'JetBrains Mono', monospace; }
 
-    /* SEARCH BAR */
-    .search-bar {
-      position: relative; margin-bottom: 2rem; width: 100%;
-      max-width: 400px; margin-left: 0;
-    }
+    .search-bar { position: relative; margin-bottom: 2.5rem; width: 100%; max-width: 450px; }
     .search-bar input {
-      width: 100%; padding: 0.8rem 1rem 0.8rem 2.6rem;
-      background: rgba(0,0,0,0.5); border: 1px solid var(--border-primary);
-      border-radius: 0; color: var(--text-primary);
-      font-family: 'Inter', sans-serif; font-size: 0.85rem;
-      outline: none; transition: all 0.3s ease;
+      width: 100%; padding: 0.9rem 1rem 0.9rem 2.8rem; background: rgba(0,0,0,0.8);
+      border: 1px solid var(--border-secondary); color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; outline: none; transition: 0.3s;
     }
-    .search-bar input:focus {
-      border-color: #fff; background: rgba(255,255,255,0.05);
-    }
-    .search-bar i {
-      position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%);
-      color: var(--text-tertiary); font-size: 0.85rem; pointer-events: none;
-    }
+    .search-bar input:focus { border-color: var(--accent-red); box-shadow: 0 0 15px rgba(255,51,51,0.2); }
+    .search-bar i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #666; }
 
-    .staff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .staff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
 
     .server-card {
-      background: rgba(10, 10, 10, 0.8); border: 1px solid var(--border-primary);
-      border-radius: 2px; padding: 1.5rem 1rem;
-      transition: all 0.4s ease;
-      position: relative; overflow: hidden; cursor: pointer;
+      background: linear-gradient(180deg, rgba(15,15,15,0.9) 0%, rgba(5,5,5,0.9) 100%);
+      border: 1px solid #222; padding: 1.5rem 1rem; transition: all 0.3s;
+      position: relative; overflow: hidden; cursor: crosshair;
       display: flex; flex-direction: column; align-items: center;
       text-align: center; min-height: 140px; justify-content: center;
-      opacity: 0; transform: translateY(10px);
-      animation: fadeInUp 0.6s ease forwards; gap: 0.5rem;
+      opacity: 0; transform: translateY(10px); animation: fadeInUp 0.5s ease forwards; gap: 0.4rem;
     }
     @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+    /* Detalles de la tarjeta */
+    .server-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--accent-red); opacity: 0; transition: 0.3s; }
+    .server-card:hover { border-color: #444; background: rgba(20,20,20,0.95); box-shadow: 0 0 25px rgba(255,255,255,0.03); }
+    .server-card:hover::before { opacity: 1; }
     
-    .server-card:hover {
-      border-color: #fff;
-      background: rgba(255,255,255,0.03);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 30px -10px rgba(255,255,255,0.1);
-    }
-    
-    .server-card:hover .proof-hint { opacity: 1; }
     .proof-hint {
-      position: absolute; top: 10px; right: 12px; font-size: 0.65rem;
-      color: var(--text-tertiary); opacity: 0; transition: opacity 0.3s ease;
-      display: flex; align-items: center; gap: 0.3rem;
-      text-transform: uppercase; letter-spacing: 1px;
+      position: absolute; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(2px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      opacity: 0; transition: 0.3s; z-index: 10;
     }
-    .proof-hint i { font-size: 0.65rem; }
+    .server-card:hover .proof-hint { opacity: 1; }
+    .proof-hint span {
+      border: 1px solid var(--accent-red); color: var(--accent-red); padding: 0.4rem 0.8rem;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      box-shadow: 0 0 15px rgba(255,51,51,0.3);
+      animation: pulseBorder 1.5s infinite alternate;
+    }
+    @keyframes pulseBorder { from { box-shadow: 0 0 5px rgba(255,51,51,0.1); } to { box-shadow: 0 0 20px rgba(255,51,51,0.6); } }
 
     .server-info h4 {
-      font-size: 1.05rem; font-weight: 500; color: #fff;
-      margin-bottom: 0.2rem; display: flex; align-items: center;
-      justify-content: center; text-align: center; line-height: 1.3;
-      letter-spacing: 0.5px;
+      font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 0.1rem; letter-spacing: 0.5px;
     }
-    .server-role {
-      background: transparent; color: #888; border: none;
-      padding: 0; border-radius: 0; font-size: 0.75rem;
-      font-weight: 400; display: inline-block; text-transform: uppercase;
-      letter-spacing: 0.1em; margin-top: 0.2rem;
-      transition: all 0.3s ease; line-height: 1.3;
-    }
+    .server-role { color: #888; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
     .server-card:hover .server-role { color: #fff; }
     .server-year {
-      color: var(--text-tertiary); font-size: 0.7rem;
-      margin-top: 0.2rem; margin-bottom: 0.2rem; line-height: 1;
-      font-family: monospace; letter-spacing: 1px;
+      color: var(--text-tertiary); font-size: 0.7rem; margin-bottom: 0.3rem;
+      font-family: 'JetBrains Mono', monospace; background: #111; padding: 0.1rem 0.4rem;
     }
 
-    #currentlyGrid { 
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; 
-      max-width: 900px; margin: 0 auto; 
-    }
+    #currentlyGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; max-width: 900px; margin: 0 auto; }
     #currentlyGrid .server-card { min-height: 140px; }
 
-    .bio-details { text-align: left; margin-top: 2rem; color: var(--text-secondary); font-style: italic; font-weight: 300; }
     .bio-links-section { margin-top: 3rem; width: 100%; }
-    .bio-links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem; max-width: 700px; margin-left: 0; margin-right: auto; }
+    .bio-links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 1.5rem; max-width: 700px; }
     .bio-staff-title {
-      display: flex; align-items: center; justify-content: flex-start;
-      gap: 0.5rem; font-size: 0.9rem; font-weight: 500;
-      color: var(--text-secondary); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px;
+      display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 600;
+      color: var(--text-secondary); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 2px;
     }
 
-    .scroll-progress {
-      position: fixed; top: 0; left: 0; width: 100%; height: 2px;
-      background: transparent; z-index: 10000;
-    }
-    .scroll-progress-bar {
-      height: 100%; background: #fff;
-      width: 0%; transition: width 0.1s ease;
-    }
+    .scroll-progress { position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 10000; }
+    .scroll-progress-bar { height: 100%; background: var(--accent-red); width: 0%; transition: 0.1s; box-shadow: 0 0 10px var(--accent-red); }
 
-    @media (max-width: 1100px) { .staff-grid { grid-template-columns: repeat(2, 1fr); } #currentlyGrid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 1024px) { .right-panel { right: 20px; width: 260px; } .main-content { margin-right: 280px; } }
+    /* === MODAL DE DESCIFRADO (SIMPLIFICADO) === */
+    #decrypt-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s; font-family: 'JetBrains Mono', monospace;
+    }
+    #decrypt-modal.active { opacity: 1; pointer-events: auto; }
+    .decrypt-box {
+      border: 1px solid var(--accent-red); padding: 2.5rem 2rem; width: 100%; max-width: 350px;
+      background: rgba(10,0,0,0.9); box-shadow: 0 0 50px rgba(255,51,51,0.15); text-align: center;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .decrypt-box h3 { color: var(--accent-red); margin-bottom: 2rem; font-size: 1rem; letter-spacing: 2px; animation: blink 1s infinite; }
+    .progress-bar { width: 100%; height: 4px; background: #222; margin-bottom: 1rem; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent-red); width: 0%; transition: width 0.1s; box-shadow: 0 0 10px var(--accent-red); }
+    .decrypt-percent { font-size: 1.5rem; color: #fff; font-weight: 700; }
+
+    @media (max-width: 1100px) { .staff-grid, #currentlyGrid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 1024px) { .right-panel { right: 20px; width: 220px; } .main-content { margin-right: 240px; } }
     @media (max-width: 768px) {
       .app-container { flex-direction: column; }
-      .right-panel {
-        width: 100%; height: auto; position: relative; top: 0; right: 0;
-        transform: none; max-height: none; margin-bottom: 1rem;
-        border-left: none; border-bottom: 1px solid var(--border-primary);
-        flex-direction: row; justify-content: center; flex-wrap: wrap;
-        padding: 1rem; border-radius: 0; backdrop-filter: none; background: #000;
-      }
-      .panel-item { flex: 1 1 auto; max-width: 150px; justify-content: center; }
+      .right-panel { width: 100%; height: auto; position: relative; top: 0; right: 0; transform: none; border-left: none; border-bottom: 1px solid var(--border-primary); flex-direction: row; justify-content: center; flex-wrap: wrap; background: #000; padding: 0.5rem; }
+      .panel-item { flex: 1 1 auto; max-width: 150px; justify-content: center; padding: 0.5rem; }
       .main-content { padding: 1rem; margin-right: 0; }
-      .section { max-width: 100%; margin: 20px auto; padding: 1.5rem; border: none; border-bottom: 1px solid #222; background: transparent; backdrop-filter: none; }
-      .staff-grid { grid-template-columns: 1fr; }
-      #currentlyGrid { grid-template-columns: 1fr; }
-      .panel-header { display: none; }
-      .bio-links-grid { grid-template-columns: 1fr; }
-      #bg-start-audio h1 { font-size: 1.2rem; letter-spacing: 4px; }
-      .hint-proof { bottom: 15px; right: 12px; left: 12px; max-width: none; font-size: 0.8rem; padding: 0.8rem; }
+      .section { padding: 1.5rem; border: none; border-bottom: 1px solid #111; background: transparent; box-shadow: none; }
+      .dossier-stamp, .search-lens, .panel-header { display: none; }
+      .staff-grid, #currentlyGrid, .bio-links-grid { grid-template-columns: 1fr; }
+      .hero-phrase { font-size: 1.3rem; border-left: none; border-top: 2px solid var(--accent-red); padding-left: 0; padding-top: 1rem; }
+      .profile-layout { flex-direction: column; align-items: center; text-align: center; }
+      .subtitle { justify-content: center; }
+      .hint-proof { bottom: 10px; right: 10px; left: 10px; max-width: none; font-size: 0.75rem; padding: 0.8rem; }
     }
-    ::selection { background: #fff; color: #000; }
+    ::selection { background: var(--accent-red); color: #fff; }
   </style>
 </head>
 
 <body>
-  <!-- Grano de película -->
+  <div class="tech-grid"></div>
+  <div class="dust-container" id="dustContainer"></div>
   <div class="film-grain"></div>
-  <!-- Rayos de luz -->
+  <div class="scanlines"></div>
   <div class="light-rays"></div>
-
-  <!-- Lupa cinematográfica que sigue el scroll -->
   <i class="fa-solid fa-magnifying-glass search-lens" id="searchLens"></i>
 
-  <!-- PANTALLA DE CARGA -->
   <div id="bg-start-audio">
-    <h1>CLICK ANYWHERE</h1>
+    <h1>CLICK TO DECRYPT</h1>
   </div>
 
-  <!-- TIP -->
   <div class="hint-proof" id="hintProof">
-    <i class="fa-solid fa-eye"></i>
-    <span>Haz click en cualquier tarjeta para revelar la evidencia</span>
-    <div class="hint-progress"></div>
+    <i class="fa-solid fa-shield-halved"></i>
+    <span>Acceso seguro. Haz clic en una tarjeta para verificar la proof.</span>
   </div>
 
-  <!-- MÚSICA -->
   <audio id="bg-music" loop preload="auto">
     <source src="Song.mp3" type="audio/mpeg">
   </audio>
@@ -428,61 +427,83 @@
   <button id="mute-btn"><i class="fa-solid fa-volume-high"></i></button>
   <div class="scroll-progress"><div class="scroll-progress-bar"></div></div>
 
+  <!-- MODAL DE DESCIFRADO SIMPLIFICADO -->
+  <div id="decrypt-modal">
+    <div class="decrypt-box">
+      <h3><i class="fa-solid fa-lock"></i> DECRYPTING FILE...</h3>
+      <div class="progress-bar"><div class="progress-fill" id="decrypt-progress"></div></div>
+      <div class="decrypt-percent" id="decrypt-percent">0%</div>
+    </div>
+  </div>
+
   <div class="app-container">
     <aside class="right-panel">
-      <div class="panel-header" style="justify-content: center;"><i class="fa-solid fa-list"></i></div>
+      <div class="panel-header" style="justify-content: center;"><i class="fa-solid fa-folder-tree"></i></div>
       <div class="panel-item active" data-section="profileBio">
-        <span class="panel-icon-wrapper"><i class="fa-solid fa-user-secret"></i></span><span>Sujeto de Investigación</span>
+        <span class="panel-icon-wrapper"><i class="fa-solid fa-user-shield"></i></span><span>Dossier</span>
       </div>
       <div class="panel-item" data-section="staffExperience">
-        <span class="panel-icon-wrapper"><i class="fa-solid fa-folder-open"></i></span><span>Expediente</span>
+        <span class="panel-icon-wrapper"><i class="fa-solid fa-folder-open"></i></span><span>Experiencia</span>
       </div>
     </aside>
 
     <div class="main-content">
       <section class="section" id="profileBio">
+        <div class="dossier-stamp">CONFIDENCIAL</div>
         <div class="section-header">
-          <div class="section-icon"><i class="fa-solid fa-user-secret"></i></div><span>Dossier Personal</span>
+          <div class="section-icon"><i class="fa-solid fa-user-shield"></i></div><span>Información del Sujeto</span>
         </div>
-        <div class="hero-content">
-          <div class="profile-wrapper">
-            <div class="profile-border"></div>
-            <div class="profile-image"><div class="profile-inner" id="profileAvatar"></div></div>
-          </div>
-          <h1 id="profileName" style="
-            font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800;
-            color: #ffffff; margin-bottom: 0; letter-spacing: 2px; text-transform: uppercase;
-            text-shadow: 0 4px 20px rgba(255,255,255,0.2);
-          "></h1>
-          <p class="subtitle" id="profileSubtitle"></p>
-          
-          <div class="bio-tabs">
-            <div class="bio-tab"><strong>Ubicación:</strong> Spain</div>
-
-            <div class="bio-staff-section" style="margin-top: 2.5rem;">
-              <h3 class="bio-staff-title"><i class="fa-solid fa-circle-dot" style="color:#fff; font-size:0.5rem"></i> Actividad Reciente</h3>
-              <div class="staff-grid" id="currentlyGrid" style="margin-left: 0;"></div>
+        
+        <div class="hero-content profile-layout">
+          <!-- Lado Izquierdo: Foto y Nombre -->
+          <div class="profile-left">
+            <div class="profile-wrapper">
+              <div class="profile-border"></div>
+              <div class="profile-image"><div class="profile-inner" id="profileAvatar"></div></div>
             </div>
+            <h1 class="name-title" id="profileName">ROXII</h1>
+            
+            <!-- Subtítulo y Location -->
+            <p class="subtitle" id="profileSubtitle">PC Checker</p>
+            <div class="location-tag"><i class="fa-solid fa-location-dot"></i> Spain</div>
+            
+            <div class="barcode"></div>
+          </div>
 
-            <div class="bio-links-section">
-              <h3 class="bio-staff-title"><i class="fa-solid fa-link" style="color:#fff; font-size:0.7rem"></i> Conexiones</h3>
-              <div class="bio-links-grid"></div>
+          <!-- Lado Derecho: Frase -->
+          <div class="profile-right">
+            <div class="hero-phrase">
+              ¿Buscas un PC Checker?<br>
+              <span>Acabas de encontrar tu solución.</span>
             </div>
           </div>
+        </div>
+
+        <!-- NUEVO PANEL FORENSE -->
+        <div class="forensic-header">
+          <div class="forensic-icon"><i class="fa-solid fa-fingerprint"></i></div>
+          <div class="forensic-text">
+            <h3>Actividad Reciente</h3>
+            <span>System.Scanning_Active_Cases...</span>
+          </div>
+        </div>
+        
+        <div class="staff-grid" id="currentlyGrid" style="margin-left: 0;"></div>
+
+        <div class="bio-links-section">
+          <h3 class="bio-staff-title"><i class="fa-solid fa-link" style="color:var(--accent-red); font-size:0.7rem"></i> Conexiones Seguras</h3>
+          <div class="bio-links-grid"></div>
         </div>
       </section>
 
       <section class="section" id="staffExperience">
         <div class="section-header">
-          <div class="section-icon"><i class="fa-solid fa-folder-open"></i></div><span>Registro de Operaciones</span>
+          <div class="section-icon"><i class="fa-solid fa-folder-open"></i></div><span>Evidencias de Casos</span>
         </div>
-        <div class="bio-text" style="background: transparent; padding: 0; border-radius: 0; margin-bottom: 2rem; border-left: none; color: #888; font-size: 0.9rem;">
-          • Moderación excelente<br>• Gestión de equipos<br>• Creación de sistemas avanzados y normativos<br>• Pasión y conocimientos en revisión de PC
-        </div>
-
+        
         <div class="search-bar">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="searchInput" placeholder="Filtrar registros...">
+          <input type="text" id="searchInput" placeholder="Buscar servidor...">
         </div>
 
         <div id="staffMinecraftContainer"></div>
@@ -499,57 +520,106 @@
         subtitle: "PC Checker",
       },
       minecraftServers: [
-        { serverName: "GGCRAFT", role: "Coordinador & SS Manager", year: "2025", color: "#ffffff", imgurLink: "https://imgur.com/a/bRbq5QP" },
-        { serverName: "Minepet", role: "Senior Admin & SS Coordinator", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/nR6JQyc" },
-        { serverName: "DynamicPvP", role: "Mod+ & SS Verified", year: "2025 - 2026", color: "#ffffff", imgurLink: "https://imgur.com/a/H3u7T9w" },
-        { serverName: "SoloLegends", role: "SS Trainer", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/dGZ8rh5" },
-        { serverName: "PotPvP", role: "Admin & SS Trainer", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/yK9B0yP" },
-        { serverName: "Minewar", role: "Head of SS & MANAGER", year: "2025", color: "#ffffff", imgurLink: "https://imgur.com/a/6fQYyJJ" },
-        { serverName: "Silex", role: "Mod SS Trainer", year: "2025 - 2026", color: "#ffffff", imgurLink: "https://imgur.com/a/7a3bDCy" },
-        { serverName: "HolyHCF", role: "SS Mentor", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/udFykLE" },
-        { serverName: "MineSplash", role: "SS Manager", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/zNQGpfJ" },
-        { serverName: "Doomcraft", role: "SS Coordinator", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/YsSmgKN" },
-        { serverName: "AstralMC", role: "SS Mentor", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/Jn8un9p" }
+        { serverName: "GGCRAFT", role: "Coordinador & SS Manager", year: "2025", imgurLink: "https://imgur.com/a/bRbq5QP" },
+        { serverName: "Minepet", role: "Senior Admin & SS Coordinator", year: "2026", imgurLink: "https://imgur.com/a/nR6JQyc" },
+        { serverName: "DynamicPvP", role: "Mod+ & SS Verified", year: "2025 - 2026", imgurLink: "https://imgur.com/a/H3u7T9w" },
+        { serverName: "SoloLegends", role: "SS Trainer", year: "2026", imgurLink: "https://imgur.com/a/dGZ8rh5" },
+        { serverName: "PotPvP", role: "Admin & SS Trainer", year: "2026", imgurLink: "https://imgur.com/a/yK9B0yP" },
+        { serverName: "Minewar", role: "Head of SS & MANAGER", year: "2025", imgurLink: "https://imgur.com/a/6fQYyJJ" },
+        { serverName: "Silex", role: "Mod SS Trainer", year: "2025 - 2026", imgurLink: "https://imgur.com/a/7a3bDCy" },
+        { serverName: "HolyHCF", role: "SS Mentor", year: "2026", imgurLink: "https://imgur.com/a/udFykLE" },
+        { serverName: "MineSplash", role: "SS Manager", year: "2026", imgurLink: "https://imgur.com/a/zNQGpfJ" },
+        { serverName: "Doomcraft", role: "SS Coordinator", year: "2026", imgurLink: "https://imgur.com/a/YsSmgKN" },
+        { serverName: "AstralMC", role: "SS Mentor", year: "2026", imgurLink: "https://imgur.com/a/Jn8un9p" },
+        { serverName: "MRBW", role: "Screensharer", year: "2027", imgurLink: "https://imgur.com/a/7P0p0Km" }
       ],
       discordServers: [
-        { serverName: "Demon Bypass", role: "HEADQUARTERS", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/PBXdyjz" },
-        { serverName: "SSA", role: "Regulator", year: "2025 - 2026", color: "#ffffff", imgurLink: "https://imgur.com/a/NN9aGpZ" },
-        { serverName: "Italian TLHub", role: "Screensharer", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/FFabJXD" },
-        { serverName: "Ghostly", role: "SS Tester & External Screensharer", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/Cy10qd9" },
-        { serverName: "Screenshare Syndicate", role: "HEADQUARTERS", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/YjNv7ED" },
-        { serverName: "Bypass Screenshare", role: "PC Checker", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/HYcLGv6" },
-        { serverName: "MeowTools", role: "PC Checker + SS Tester", year: "2026-2027", color: "#ffffff", imgurLink: "https://imgur.com/a/K9oXUGU" },
-        { serverName: "SSTiers", role: "Tier B (Top 4)", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/iZaOzh0" },
-        { serverName: "Integrity Forensics", role: "Screensharer", year: "2026-2027", color: "#ffffff", imgurLink: "https://imgur.com/a/Npmbtof" }
+        { serverName: "Demon Bypass", role: "HEADQUARTERS", year: "2026", imgurLink: "https://imgur.com/a/PBXdyjz" },
+        { serverName: "SSA", role: "Regulator", year: "2025 - 2026", imgurLink: "https://imgur.com/a/NN9aGpZ" },
+        { serverName: "Italian TLHub", role: "Screensharer", year: "2026", imgurLink: "https://imgur.com/a/FFabJXD" },
+        { serverName: "Ghostly", role: "SS Tester & External Screensharer", year: "2026", imgurLink: "https://imgur.com/a/Cy10qd9" },
+        { serverName: "Screenshare Syndicate", role: "HEADQUARTERS", year: "2026", imgurLink: "https://imgur.com/a/YjNv7ED" },
+        { serverName: "Bypass Screenshare", role: "PC Checker", year: "2026", imgurLink: "https://imgur.com/a/HYcLGv6" },
+        { serverName: "MeowTools", role: "PC Checker + SS Tester", year: "2026-2027", imgurLink: "https://imgur.com/a/K9oXUGU" },
+        { serverName: "Integrity Forensics", role: "Screensharer", year: "2026-2027", imgurLink: "https://imgur.com/a/Npmbtof" },
+        { serverName: "Vigil", role: "Screensharer", year: "2026-2027", imgurLink: "https://imgur.com/a/5dZWGpf" }
       ],
-      // Añadido MeowTools a Currently
       currentlyDisplay: [
-        { serverName: "SYND", role: "HEADQUARTERS", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/YjNv7ED" },
-        { serverName: "SSA", role: "Regulator", year: "2025 - 2026", color: "#ffffff", imgurLink: "https://imgur.com/a/NN9aGpZ" },
-        { serverName: "SoloLegends", role: "SS Trainer", year: "2026", color: "#ffffff", imgurLink: "https://imgur.com/a/dGZ8rh5" },
-        { serverName: "MeowTools", role: "PC Checker + SS Tester", year: "2026-2027", color: "#ffffff", imgurLink: "https://imgur.com/a/K9oXUGU" }
+        { serverName: "SYND", role: "HEADQUARTERS", year: "2026", imgurLink: "https://imgur.com/a/YjNv7ED" },
+        { serverName: "SSA", role: "Regulator", year: "2025 - 2026", imgurLink: "https://imgur.com/a/NN9aGpZ" },
+        { serverName: "SoloLegends", role: "SS Trainer", year: "2026", imgurLink: "https://imgur.com/a/dGZ8rh5" },
+        { serverName: "MeowTools", role: "PC Checker + SS Tester", year: "2026-2027", imgurLink: "https://imgur.com/a/K9oXUGU" }
       ],
       links: [
-        { name: "Discord", role: "whoisroxii", icon: "fa-brands fa-discord", color: "#ffffff", link: "https://discord.com/users/whoisroxii" },
-        { name: "Email", role: "alvarox504@gmail.com", icon: "fa-solid fa-envelope", color: "#ffffff", link: "mailto:alvarox504@gmail.com" },
-        { name: "E-Z Bio", role: "e-z.bio/iroxii", icon: "fa-solid fa-link", color: "#ffffff", link: "https://e-z.bio/iroxii" }
+        { name: "Discord", role: "whoisroxii", icon: "fa-brands fa-discord", link: "https://discord.com/users/whoisroxii" },
+        { name: "Email", role: "alvarox504@gmail.com", icon: "fa-solid fa-envelope", link: "mailto:alvarox504@gmail.com" },
+        { name: "E-Z Bio", role: "e-z.bio/iroxii", icon: "fa-solid fa-link", link: "https://e-z.bio/iroxii" }
       ]
     };
 
     let searchTerm = '';
+    let isDecrypting = false;
+
+    // Efecto Partículas
+    function createDust() {
+      const container = document.getElementById('dustContainer');
+      for (let i = 0; i < 20; i++) {
+        const dust = document.createElement('div');
+        dust.className = 'dust';
+        const size = Math.random() * 2 + 1;
+        dust.style.width = size + 'px';
+        dust.style.height = size + 'px';
+        dust.style.left = Math.random() * 100 + 'vw';
+        dust.style.animationDuration = (Math.random() * 15 + 10) + 's';
+        dust.style.animationDelay = (Math.random() * 10) + 's';
+        container.appendChild(dust);
+      }
+    }
+    createDust();
+
+    // Modal de Descifrado Simplificado
+    function initiateDecrypt(link) {
+      if (isDecrypting) return;
+      isDecrypting = true;
+      
+      const modal = document.getElementById('decrypt-modal');
+      const fill = document.getElementById('decrypt-progress');
+      const percent = document.getElementById('decrypt-percent');
+      
+      fill.style.width = '0%';
+      percent.textContent = '0%';
+      modal.classList.add('active');
+
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.random() * 15 + 5;
+        if (progress > 100) progress = 100;
+        
+        fill.style.width = progress + '%';
+        percent.textContent = Math.floor(progress) + '%';
+
+        if (progress === 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            window.open(link, '_blank');
+            modal.classList.remove('active');
+            isDecrypting = false;
+          }, 400);
+        }
+      }, 100);
+    }
 
     function renderServerCard(server) {
       if (searchTerm) {
         const q = searchTerm.toLowerCase();
-        const match = server.serverName.toLowerCase().includes(q) ||
-                      server.role.toLowerCase().includes(q) ||
-                      (server.year && server.year.toLowerCase().includes(q));
-        if (!match) return '';
+        if (!server.serverName.toLowerCase().includes(q) && !server.role.toLowerCase().includes(q)) return '';
       }
+      
       const yearHtml = server.year ? `<div class="server-year">${server.year}</div>` : '';
+      
       return `
-        <div class="server-card" data-link="${server.imgurLink}">
-          <div class="proof-hint"><i class="fa-solid fa-crosshairs"></i> ver</div>
+        <div class="server-card" onclick="initiateDecrypt('${server.imgurLink}')">
+          <div class="proof-hint"><span>ACCEDER A PROOF</span></div>
           <div class="server-info">
             <h4>${server.serverName}</h4>
             ${yearHtml}
@@ -567,20 +637,15 @@
       const filtered = servers.filter(s => {
         if (!searchTerm) return true;
         const q = searchTerm.toLowerCase();
-        return s.serverName.toLowerCase().includes(q) ||
-               s.role.toLowerCase().includes(q) ||
-               (s.year && s.year.toLowerCase().includes(q));
+        return s.serverName.toLowerCase().includes(q) || s.role.toLowerCase().includes(q);
       });
 
-      if (filtered.length === 0) {
-        container.innerHTML = '';
-        return;
-      }
+      if (filtered.length === 0) { container.innerHTML = ''; return; }
 
       const categoryDiv = document.createElement('div');
       categoryDiv.className = 'staff-category';
       categoryDiv.innerHTML = `
-        <h3>${icon ? `<i class="${icon}"></i>` : ''} ${title} <span class="cat-count">${filtered.length} archivos</span></h3>
+        <h3>${icon ? `<i class="${icon}"></i>` : ''} ${title} <span class="cat-count">[${filtered.length} REGISTROS]</span></h3>
         <div class="staff-grid"></div>
       `;
       const grid = categoryDiv.querySelector('.staff-grid');
@@ -591,7 +656,6 @@
         const card = wrapper.firstElementChild;
         if (card) {
           card.style.animationDelay = (index * 0.05) + 's';
-          card.addEventListener('click', () => window.open(server.imgurLink, '_blank'));
           grid.appendChild(card);
         }
       });
@@ -609,11 +673,10 @@
         card.className = 'server-card';
         card.style.animationDelay = (index * 0.05) + 's';
         card.addEventListener('click', () => window.open(item.link, '_blank'));
-        const cardName = item.name || item.serverName || item.role;
         card.innerHTML = `
-          <div class="proof-hint"><i class="fa-solid fa-location-arrow"></i> ir</div>
+          <div class="proof-hint"><span>CONECTAR</span></div>
           <div class="server-info">
-            <h4>${item.icon ? `<i class="${item.icon}" style="margin-right:8px;"></i>` : ''}${cardName}</h4>
+            <h4>${item.icon ? `<i class="${item.icon}" style="margin-right:8px;"></i>` : ''}${item.name}</h4>
             <div class="server-role">${item.role}</div>
           </div>
         `;
@@ -629,10 +692,12 @@
         const card = document.createElement('div');
         card.className = 'server-card';
         card.style.animationDelay = (index * 0.05) + 's';
-        card.addEventListener('click', () => window.open(server.imgurLink, '_blank'));
+        card.setAttribute('onclick', `initiateDecrypt('${server.imgurLink}')`);
+        
         const yearHtml = server.year ? `<div class="server-year">${server.year}</div>` : '';
+        
         card.innerHTML = `
-          <div class="proof-hint"><i class="fa-solid fa-crosshairs"></i> ver</div>
+          <div class="proof-hint"><span>VERIFICAR</span></div>
           <div class="server-info">
             <h4>${server.serverName}</h4>
             ${yearHtml}
@@ -644,9 +709,7 @@
     }
 
     function initializeProfile() {
-      document.getElementById('profileAvatar').innerHTML = `<img src="${CONFIG.profile.avatar}" alt="Profile avatar">`;
-      document.getElementById('profileName').textContent = CONFIG.profile.name;
-      document.getElementById('profileSubtitle').innerHTML = `${CONFIG.profile.subtitle}`;
+      document.getElementById('profileAvatar').innerHTML = `<img src="${CONFIG.profile.avatar}" alt="Profile">`;
     }
 
     function highlightActiveSection() {
@@ -660,6 +723,7 @@
         const distance = Math.abs(viewportMiddle - sectionMiddle);
         if (distance < minDistance) { minDistance = distance; closestSection = section; }
       });
+      
       const currentSection = closestSection.id;
       navItems.forEach(item => {
         item.classList.remove('active');
@@ -671,17 +735,10 @@
       const scrolled = (winScroll / height) * 100;
       document.querySelector('.scroll-progress-bar').style.width = scrolled + '%';
 
-      // Lógica de la Lupa que sigue el scroll
       const lens = document.getElementById('searchLens');
       if (lens) {
         const lensTop = 10 + (scrolled * 0.8); 
         lens.style.top = `${lensTop}%`;
-        
-        if (scrolled > 5) {
-          lens.style.color = 'rgba(255, 255, 255, 0.25)';
-        } else {
-          lens.style.color = 'rgba(255, 255, 255, 0.15)';
-        }
       }
     }
 
@@ -689,10 +746,6 @@
     const muteBtn = document.getElementById('mute-btn');
     const hintProof = document.getElementById('hintProof');
     bgMusic.volume = 0.2;
-
-    function startMusic() {
-      bgMusic.play().catch(error => console.log("Error al reproducir:", error));
-    }
 
     muteBtn.addEventListener('click', () => {
       if (bgMusic.paused) {
@@ -703,9 +756,6 @@
         muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
       }
     });
-
-    bgMusic.addEventListener('play', () => muteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>');
-    bgMusic.addEventListener('pause', () => muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>');
 
     const bgStartAudio = document.getElementById('bg-start-audio');
     const appContainer = document.querySelector('.app-container');
@@ -722,11 +772,11 @@
         
         setTimeout(() => {
           hintProof.classList.add('show');
-          setTimeout(() => hintProof.classList.remove('show'), 4000);
-        }, 800);
+          setTimeout(() => hintProof.classList.remove('show'), 5000);
+        }, 1000);
       }, 800);
       
-      startMusic();
+      bgMusic.play().catch(() => {});
     }
 
     document.addEventListener('click', playBgAudio, { once: true });
@@ -735,13 +785,13 @@
       initializeProfile();
       renderCurrently();
       createGenericCards('.bio-links-grid', CONFIG.links);
-      createCategory('staffMinecraftContainer', 'Servidores de Minecraft', 'fa-solid fa-cube', CONFIG.minecraftServers);
-      createCategory('staffDiscordContainer', 'Servidores de Discord', 'fa-brands fa-discord', CONFIG.discordServers);
+      createCategory('staffMinecraftContainer', 'Minecraft Logs', 'fa-solid fa-cube', CONFIG.minecraftServers);
+      createCategory('staffDiscordContainer', 'Discord Logs', 'fa-brands fa-discord', CONFIG.discordServers);
 
       document.getElementById('searchInput').addEventListener('input', (e) => {
         searchTerm = e.target.value.trim();
-        createCategory('staffMinecraftContainer', 'Servidores de Minecraft', 'fa-solid fa-cube', CONFIG.minecraftServers);
-        createCategory('staffDiscordContainer', 'Servidores de Discord', 'fa-brands fa-discord', CONFIG.discordServers);
+        createCategory('staffMinecraftContainer', 'Minecraft Logs', 'fa-solid fa-cube', CONFIG.minecraftServers);
+        createCategory('staffDiscordContainer', 'Discord Logs', 'fa-brands fa-discord', CONFIG.discordServers);
       });
 
       document.querySelectorAll('.panel-item').forEach(item => {
